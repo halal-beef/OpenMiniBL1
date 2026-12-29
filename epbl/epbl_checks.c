@@ -21,7 +21,7 @@ uint32_t epbl_head_check(void)
         uint32_t epbl_block_size = readl(get_epbl_load_address());
 
         if ((epbl_block_size > 2) &&
-            (epbl_block_size <= (0x02071000 - (get_epbl_load_address() >> 9))))
+            (epbl_block_size <= ((0x02071000 - get_epbl_load_address()) >> 9)))
             {
                 set_epbl_size(epbl_block_size * BLOCK_SIZE);
                 set_epbl_expected_hash(readl(get_epbl_load_address() + 0x0004));

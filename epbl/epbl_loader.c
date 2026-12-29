@@ -1,9 +1,15 @@
 #include <stdint.h>
 
+#include <math.h>
+
 #include <bootrom_funcs.h>
+
+#include <bl1_info.h>
 
 #include <epbl_info.h>
 #include <epbl_checks.h>
+
+#include <ufs.h>
 
 #include <exynos9830.h>
 
@@ -36,16 +42,16 @@ void detect_and_patch_decrypted_epbl(void)
 	}
 }
 
-uint32_t load_epbl_usb(void)
+bool load_epbl_usb(void)
 {
-	uint32_t ret;
+	bool ret;
 
-	store_rtc_time_difference(TIME_EPBL_USB_LOAD_START);
-	set_status_bit(1, EPBL_LOAD_START);
+	store_rtc_time_difference(TIME_EPBL_LOAD_START);
+	set_status_bit(1, EPBL_USB_LOAD_START);
 	usb_send("Ready to rx EPBL");
 
-	ret = usb_receive(get_epbl_load_address(), 0x02071000 - get_epbl_load_address());
-	if(ret & 0xFF)
+	ret = (bool)usb_receive(get_epbl_load_address(), 0x02071000 - get_epbl_load_address());
+	if(ret)
 	{
 		usb_send("EPBL rx done");
 		ret = epbl_head_check();
@@ -60,12 +66,75 @@ uint32_t load_epbl_usb(void)
 		ret = 0;
 	}
 	
-	store_rtc_time_difference(TIME_EPBL_USB_LOAD_END);
+	store_rtc_time_difference(TIME_EPBL_LOAD_END);
 
 	if(ret)
 		set_status_bit(0, BL1_LOAD_EPBL_SUCCESS);
 
 	return ret;
+}
+
+bool load_epbl_ufs(uint32_t host)
+{
+    uint8_t *destination = (uint8_t *)(uintptr_t)get_epbl_load_address();
+
+    uint32_t first_lba = CEIL_DIV(get_bl1_size(), UFS_BLOCK_SIZE);
+    bool header_valid = false;
+
+    if (!prepare_ufs(host))
+        return false;
+
+	store_rtc_time_difference(TIME_EPBL_LOAD_START);
+	set_status_bit(1, EPBL_UFS_LOAD_START);
+
+    for (int attempt = 0; attempt < 3; attempt++) {
+        if (ufs_read(0, 0, UFS_BOOT_LUN, destination, first_lba, 1, UFS_BLOCK_SIZE)) {
+            if (epbl_head_check()) {
+                header_valid = true;
+                break;
+            }
+        } else if (attempt != 2) {
+            cancel_transfer_slot(host, 0);
+        }
+    }
+
+    if (!header_valid)
+        return false;
+
+    uint32_t body_blocks = CEIL_DIV(get_epbl_size(), UFS_BLOCK_SIZE) - 1;
+    uint32_t tag = 1;
+    bool success = false;
+
+    for (int attempt = 0; attempt < 3; attempt++) {
+        uint32_t done = 0;
+        success = true;
+
+        do {
+            uint32_t count = MIN(5, body_blocks - done);
+
+            if (!ufs_read(0, tag, UFS_BOOT_LUN, destination + (1 + done) * UFS_BLOCK_SIZE, first_lba + 1 + done, count, UFS_BLOCK_SIZE)) {
+                success = false;
+
+                if (attempt != 2)
+                    cancel_transfer_slot(host, 0);
+
+                break;
+            }
+
+            tag++;
+            done += count;
+        } while (done < body_blocks);
+
+        if (success)
+            break;
+    }
+
+	store_rtc_time_difference(TIME_EPBL_LOAD_END);
+
+	if(success)
+		set_status_bit(0, BL1_LOAD_EPBL_SUCCESS);
+
+    return success;
 }
 
 void jump_to_epbl(void)

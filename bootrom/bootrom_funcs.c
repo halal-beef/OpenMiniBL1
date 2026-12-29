@@ -40,28 +40,21 @@ uint32_t usb_receive(uint32_t address, uint32_t max_size)
 	return ((uint32_t(*)(uint32_t, uint32_t))(uintptr_t)readl(PTR_USB_RECEIVE))(address, max_size);
 }
 
+uint32_t get_boot_device(void)
+{
+    uint32_t info = readl(IRAM_BOOT_DEVICE);
+    uint32_t index = info & 0xF;
+
+    if ((info >> 24) != 0xCB || index >= 8)
+        return 0;
+
+    return (info >> (index * 4)) & 0xF;
+}
+
 void usb_send(char *msg)
 {
+	if (msg == (char *)0 || get_boot_device() != 4)
+		return;
+
 	raw_usb_send((uint32_t)(uintptr_t)msg, strlen(msg));
-}
-
-void setup_cryptocell_func_ptrs(void)
-{
-	uint32_t addr = (get_bl1_size() + 0x020216D0 + 0x0474);
-
-	writel(0x16910, addr);
-	writel(0x169A0, addr + 0x0004);
-	writel(0x12BF0, addr + 0x0008);
-	writel(0x167D8, addr + 0x000C);
-	writel(0x16850, addr + 0x0010);
-	writel(0x0ADC8, addr + 0x0014);
-	writel(0x0AE04, addr + 0x0018);
-	writel(0x0A984, addr + 0x001C);
-}
-
-void complete_bl1_rx_exec(void)
-{
-	set_bl1_size(0x3000);
-	set_bl1_checksum(0x7A1A1BEF);
-	setup_cryptocell_func_ptrs();
 }

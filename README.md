@@ -4,4 +4,4 @@ Open source minimal BL1 replacement for Exynos9830 devices.
 
 ## How to use
 
-Use as a houston payload and send EPBL-EL3_MON as normal.
+Sign with [tonasket](https://github.com/halal-beef/tonasket) flash/boot and use, or use with sboff payload with usb boot.

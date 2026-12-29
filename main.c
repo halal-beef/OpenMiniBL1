@@ -10,21 +10,26 @@
 #include <exynos9830.h>
 
 #include <pmu.h>
+#include <ufs.h>
 
 int main(void)
 {
-	uint32_t ret = 0;
+	bool ret = false;
 
-	usb_reinit(USB_STRUCT_ADDR, USB_DELAY, USB_SPEED_FULLSPEED);
-	usb_send("Setting up last bits of BL1...");
-	complete_bl1_rx_exec();
+	//if(readl(EXYNOS9830_POWER_BASE + 0x0990) == 1)
+	//	jump_to_epbl();
+
 	usb_send("OpenMiniBL1 - Started");
 
 	set_ps_hold();
 	set_epbl_load_address();
-	ret = load_epbl_usb();
-	if(!ret)
-		while(1);
+
+	if (get_boot_device() == 1)
+		ret = load_epbl_ufs(0);
+	else if (get_boot_device() == 4)
+		ret = load_epbl_usb();
+	else
+		usb_send("OpenMiniBL1 - Unknown boot device, aborting");
 
 	ret = verify_epbl_signature_and_rp_cnt(is_secure_boot());
 	if(!ret)

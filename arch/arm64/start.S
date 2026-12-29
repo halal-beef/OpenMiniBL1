@@ -15,7 +15,7 @@ _start:
 
 bss_clear_loop:
     cmp     x3, x1
-    b.eq    bss_done
+    b.hs    bss_done
     str     w2, [x3], #4
     b       bss_clear_loop
 
