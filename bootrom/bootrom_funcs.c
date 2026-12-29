@@ -25,6 +25,11 @@ void set_status_bit(uint32_t status_register_sel, uint32_t status_bit)
 	((void(*)(uint32_t, uint32_t))(uintptr_t)readl(PTR_SET_STATUS_BIT))(status_register_sel, status_bit);
 }
 
+void usb_context_init(void)
+{
+    ((void (*)(void))(uintptr_t)readl(PTR_USB_CONTEXT_INIT))();
+}
+
 void usb_reinit(uint32_t struct_addr, uint32_t delay, uint32_t speed)
 {
 	((void(*)(uint32_t, uint32_t, uint32_t))(uintptr_t)readl(PTR_USB_REINIT))(struct_addr, delay, speed);

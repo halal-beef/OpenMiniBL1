@@ -2,6 +2,7 @@
 #include <stdbool.h>
 
 #include <bootrom_funcs.h>
+#include <pwm_timer.h>
 
 #include <epbl_checks.h>
 #include <epbl_info.h>
@@ -10,19 +11,32 @@
 #include <exynos9830.h>
 
 #include <pmu.h>
-#include <ufs.h>
+#include <mini_gpio.h>
+
+#include <memory.h>
 
 int main(void)
 {
 	bool ret = false;
 
-	if(readl(EXYNOS9830_POWER_BASE + 0x0990) == 1)
+	setup_keys();
+
+	if(!are_both_vol_held() && (readl(EXYNOS9830_POWER_BASE + 0x0990) == 1))
 		jump_to_epbl();
 
 	usb_send("OpenMiniBL1 - Started");
 
 	set_ps_hold();
 	set_epbl_load_address();
+
+	delay(MODE_MS, 100);
+	if(are_both_vol_held())
+	{
+		writel(0xCB000412, IRAM_BOOT_DEVICE);
+		usb_context_init();
+		usb_reinit(USB_STRUCT_ADDR, USB_DELAY, USB_SPEED_HIGHSPEED);
+		usb_send("OpenMiniBL1 - Both volume buttons held, forcing USB boot");
+	}
 
 	if (get_boot_device() == 1)
 		ret = load_epbl_ufs(0);
