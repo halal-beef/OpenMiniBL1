@@ -16,8 +16,8 @@ int main(void)
 {
 	bool ret = false;
 
-	//if(readl(EXYNOS9830_POWER_BASE + 0x0990) == 1)
-	//	jump_to_epbl();
+	if(readl(EXYNOS9830_POWER_BASE + 0x0990) == 1)
+		jump_to_epbl();
 
 	usb_send("OpenMiniBL1 - Started");
 
