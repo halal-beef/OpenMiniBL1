@@ -13,6 +13,7 @@
 #define TIME_BL1_START                      (IRAM_BASE + 0x008C)
 #define IRAM_SBC_INFORMATION                (IRAM_BASE + 0x007C)
 #define PTR_IS_SECUREBOOT                   (IRAM_BASE + 0x00A8)
+#define PTR_USB_CONTEXT_INIT                (IRAM_BASE + 0x00B0)
 #define PTR_UFS_READ                        (IRAM_BASE + 0x00BC)
 #define PTR_UFS_PHY_INIT                    (IRAM_BASE + 0x00CC)
 #define PTR_USB_RECEIVE                     (IRAM_BASE + 0x00DC)
@@ -31,6 +32,10 @@
 #define TIME_EPBL_LOAD_END                  (IRAM_BASE + 0x0134)
 #define TIME_EPBL_HASH_VALIDATION           (IRAM_BASE + 0x0138) // Only used in SBC Off devices
 #define TIME_EPBL_VERFICATION               (IRAM_BASE + 0x013C)
+
+#define EXYNOS9830_GPIO_ALIVE_BASE			0x15850000
+#define EXYNOS9830_GPA0CON                  (EXYNOS9830_GPIO_ALIVE_BASE + 0x0000)
+#define EXYNOS9830_GPA2CON                  (EXYNOS9830_GPIO_ALIVE_BASE + 0x0040)
 
 #define EXYNOS9830_POWER_BASE               (0x15860000)
 #define EXYNOS9830_POWER_PS_HOLD_CONTROL    (EXYNOS9830_POWER_BASE + 0x030C)
@@ -60,9 +65,9 @@
 #define EXYNOS9830_RTC_CURTICCNT_0          (EXYNOS9830_RTC_BASE + 0x0090)
 #define EXYNOS9830_RTC_CURTICCNT_1          (EXYNOS9830_RTC_BASE + 0x0094)
 
-#define USB_STRUCT_ADDR                     (IRAM_BASE + 0x1400)
+#define USB_STRUCT_ADDR                     (0x10FF0000) // USB URAM Base
 #define USB_DELAY                           (300)
-#define USB_SPEED_FULLSPEED                 (0)
+#define USB_SPEED_HIGHSPEED                 (0)
 
 // Status bits set in iRAM
 #define BL1_CHECKSUM_VALIDATION_START       (1 << 14)

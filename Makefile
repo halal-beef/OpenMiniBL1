@@ -7,7 +7,7 @@ OBJCOPY = $(CROSS)-objcopy
 CFLAGS  = -ffreestanding -Oz -flto -g -Iinclude -fno-pic
 LDFLAGS = -nostdlib -nostartfiles -fuse-ld=lld
 
-OBJS = arch/$(ARCH)/start.o main.o bl1/bl1_info.o bootrom/bootrom_funcs.o bootrom/pwm_timer.o bootrom/ufs.o epbl/epbl_checks.o epbl/epbl_info.o epbl/epbl_loader.o subsystems/pmu.o libc/string.o
+OBJS = arch/$(ARCH)/start.o main.o bl1/bl1_info.o bootrom/bootrom_funcs.o bootrom/pwm_timer.o bootrom/ufs.o epbl/epbl_checks.o epbl/epbl_info.o epbl/epbl_loader.o subsystems/pmu.o subsystems/mini_gpio.o libc/string.o
 
 all: bl1.elf bl1.bin
 
