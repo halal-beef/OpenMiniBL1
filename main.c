@@ -21,6 +21,8 @@ int main(void)
 
 	setup_keys();
 
+	writel(readl(0x02020070) & ~(1 << 2), 0x02020070);
+
 	if(!are_both_vol_held() && (readl(EXYNOS9830_POWER_BASE + 0x0990) == 1))
 		jump_to_epbl();
 
